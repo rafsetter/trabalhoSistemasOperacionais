@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <ProjectGuid>{94F53E48-46F5-4478-B4C0-35938EB23DDA}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>HardwareCore</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <OutDir>$(MSBuildProjectDirectory)\bin\lib\$(Configuration.ToLower())\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)\bin\obj\$(Configuration.ToLower())\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level4</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(ProjectDir)include;$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32_LEAN_AND_MEAN;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <!-- Shaders HLSL: o fxc.exe gera um .h com o bytecode em $(IntDir), incluído pelo GpuCompute.cpp. -->
+    <FxCompile>
+      <ShaderModel>5.0</ShaderModel>
+      <EntryPointName>main</EntryPointName>
+      <HeaderFileOutput>$(IntDir)%(Filename)CS.h</HeaderFileOutput>
+      <VariableName>g_%(Filename)CS</VariableName>
+      <ObjectFileOutput />
+      <DisableOptimizations>false</DisableOptimizations>
+      <EnableDebuggingInformation>false</EnableDebuggingInformation>
+    </FxCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <PreprocessorDefinitions>_DEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClInclude Include="include\hwcore\CpuInfo.h" />
+    <ClInclude Include="include\hwcore\CpuidFlags.h" />
+    <ClInclude Include="include\hwcore\CpuLoadGenerator.h" />
+    <ClInclude Include="include\hwcore\CpuMonitor.h" />
+    <ClInclude Include="include\hwcore\Format.h" />
+    <ClInclude Include="include\hwcore\GpuInfo.h" />
+    <ClInclude Include="include\hwcore\GpuLoadGenerator.h" />
+    <ClInclude Include="include\hwcore\HardwareCore.h" />
+    <ClInclude Include="include\hwcore\MemoryInfo.h" />
+    <ClInclude Include="include\hwcore\NetworkInfo.h" />
+    <ClInclude Include="include\hwcore\Smbios.h" />
+    <ClInclude Include="include\hwcore\StorageInfo.h" />
+    <ClInclude Include="include\hwcore\SystemInfo.h" />
+    <ClInclude Include="src\Cpuid.h" />
+    <ClInclude Include="src\GpuCompute.h" />
+    <ClInclude Include="src\Internal.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="src\shaders\Mandelbrot.hlsl">
+      <ShaderType>Compute</ShaderType>
+    </FxCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\CpuInfo.cpp" />
+    <ClCompile Include="src\CpuidFlags.cpp" />
+    <ClCompile Include="src\CpuLoadGenerator.cpp" />
+    <ClCompile Include="src\CpuMonitor.cpp" />
+    <ClCompile Include="src\Format.cpp" />
+    <ClCompile Include="src\GpuCompute.cpp" />
+    <ClCompile Include="src\GpuInfo.cpp" />
+    <ClCompile Include="src\GpuLoadGenerator.cpp" />
+    <ClCompile Include="src\Internal.cpp" />
+    <ClCompile Include="src\MemoryInfo.cpp" />
+    <ClCompile Include="src\NetworkInfo.cpp" />
+    <ClCompile Include="src\Smbios.cpp" />
+    <ClCompile Include="src\StorageInfo.cpp" />
+    <ClCompile Include="src\SystemInfo.cpp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

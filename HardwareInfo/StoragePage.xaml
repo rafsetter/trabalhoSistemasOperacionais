@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="HardwareInfo.StoragePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:HardwareInfo">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Style="{StaticResource PageBodyStyle}">
+            <StackPanel Style="{StaticResource PageHeaderStyle}">
+                <TextBlock Text="Armazenamento" Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock Text="Discos físicos (IOCTL_STORAGE_QUERY_PROPERTY), atividade e volumes" Style="{StaticResource SecondaryTextStyle}" />
+            </StackPanel>
+
+            <!-- Um cartão por disco físico, criados em código -->
+            <StackPanel x:Name="DiskCards" Spacing="16" />
+
+            <local:Card x:Name="OtherVolumesCard" Glyph="&#xE8B7;" Title="Outros volumes" Visibility="Collapsed">
+                <StackPanel x:Name="OtherVolumes" Style="{StaticResource RowsStyle}" />
+            </local:Card>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="HardwareInfo.CpuPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:HardwareInfo">
+
+    <UserControl.Resources>
+        <!-- Uma barrinha vertical por processador lógico (criadas em código, uma por CPU) -->
+        <DataTemplate x:Key="CoreBarTemplate">
+            <StackPanel Spacing="4" HorizontalAlignment="Center">
+                <Border Width="30" Height="90" CornerRadius="4"
+                        Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                        BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1">
+                    <Border Height="0" VerticalAlignment="Bottom" Background="{ThemeResource AccentFillColorDefaultBrush}" />
+                </Border>
+                <TextBlock Text="0%" Style="{StaticResource CaptionTextBlockStyle}" HorizontalAlignment="Center" />
+                <TextBlock Style="{StaticResource CaptionSecondaryStyle}" HorizontalAlignment="Center" />
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- Dicionário CPUID: cabeçalho de um registrador (leaf · registrador = valor) -->
+        <DataTemplate x:Key="CpuidGroupTemplate">
+            <StackPanel Spacing="2" Margin="0,18,0,6">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <TextBlock Grid.Column="1" FontFamily="Consolas" Style="{StaticResource CaptionSecondaryStyle}" VerticalAlignment="Bottom" />
+                </Grid>
+                <TextBlock Style="{StaticResource CaptionSecondaryStyle}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- Dicionário CPUID: um bit (os não suportados ficam apagados via Opacity em código) -->
+        <DataTemplate x:Key="CpuidFlagTemplate">
+            <Grid ColumnSpacing="12" Padding="10,6" CornerRadius="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="48" />
+                    <ColumnDefinition Width="170" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="96" />
+                    <ColumnDefinition Width="20" />
+                </Grid.ColumnDefinitions>
+                <TextBlock FontFamily="Consolas" Style="{StaticResource CaptionSecondaryStyle}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <!-- Fabricante: "Intel e AMD", "Intel", "AMD" ou "não catalogado" -->
+                <Border Grid.Column="3" HorizontalAlignment="Left" VerticalAlignment="Center" Padding="8,2" CornerRadius="10"
+                        BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        Background="{ThemeResource ControlFillColorDefaultBrush}">
+                    <TextBlock Style="{StaticResource CaptionTextBlockStyle}" />
+                </Border>
+                <FontIcon Grid.Column="4" Glyph="&#xE73E;" FontSize="14" Visibility="Collapsed" VerticalAlignment="Center"
+                          Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Style="{StaticResource PageBodyStyle}">
+            <StackPanel Style="{StaticResource PageHeaderStyle}">
+                <TextBlock Text="Processador" Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock Text="Identificação, uso em tempo real e gerador de carga" Style="{StaticResource SecondaryTextStyle}" />
+            </StackPanel>
+
+            <!-- Cabeçalho: logo, nome e valores ao vivo -->
+            <local:Card>
+                <Grid ColumnSpacing="20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="76" Height="76" CornerRadius="12" Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                        <Grid>
+                            <FontIcon Glyph="&#xE950;" FontSize="36" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                            <Image x:Name="VendorLogo" Stretch="UniformToFill" />
+                        </Grid>
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                        <TextBlock x:Name="BrandText" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="SummaryText" Style="{StaticResource SecondaryTextStyle}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="28" VerticalAlignment="Center">
+                        <StackPanel>
+                            <TextBlock Text="USO" Style="{StaticResource CaptionSecondaryStyle}" />
+                            <TextBlock x:Name="HeroUsage" Text="—" Style="{StaticResource HeroValueStyle}" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="CLOCK" Style="{StaticResource CaptionSecondaryStyle}" />
+                            <TextBlock x:Name="HeroClock" Text="—" Style="{StaticResource HeroValueStyle}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </local:Card>
+
+            <!-- Gerador de carga -->
+            <local:Card Glyph="&#xEC4A;" Title="Gerador de carga">
+                <StackPanel Spacing="14">
+                    <TextBlock x:Name="LoadDescription" Style="{StaticResource SecondaryTextStyle}" />
+                    <Grid ColumnSpacing="24">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="110" />
+                        </Grid.ColumnDefinitions>
+                        <Slider x:Name="LoadSlider" Minimum="0" Maximum="100" StepFrequency="1"
+                                TickFrequency="10" TickPlacement="Outside" VerticalAlignment="Center"
+                                ValueChanged="OnLoadChanged" />
+                        <TextBlock x:Name="TargetText" Grid.Column="1" Text="0%" FontSize="40"
+                                   Style="{StaticResource TitleTextBlockStyle}"
+                                   Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="Parar" Tag="0" MinWidth="64" Click="OnPresetClick" />
+                            <Button Content="25%" Tag="25" MinWidth="64" Click="OnPresetClick" />
+                            <Button Content="50%" Tag="50" MinWidth="64" Click="OnPresetClick" />
+                            <Button Content="75%" Tag="75" MinWidth="64" Click="OnPresetClick" />
+                            <Button Content="100%" Tag="100" MinWidth="64" Click="OnPresetClick" />
+                        </StackPanel>
+                        <ToggleSwitch x:Name="CompensateSwitch" Grid.Column="1"
+                                      OnContent="Compensar outros processos" OffContent="Compensar outros processos"
+                                      Toggled="OnCompensateToggled"
+                                      ToolTipService.ToolTip="Ligado: o alvo é o uso TOTAL da CPU (desconta o que outros programas já usam).&#x0a;Desligado: cada thread trabalha exatamente a fração escolhida do tempo." />
+                    </Grid>
+                    <StackPanel Style="{StaticResource RowsStyle}">
+                        <local:InfoRow x:Name="TargetRow" Label="Alvo" LabelWidth="200" Value="0%" />
+                        <local:InfoRow x:Name="RealRow" Label="Uso real da CPU" LabelWidth="200" />
+                        <local:InfoRow x:Name="DutyRow" Label="Ciclo de trabalho das threads" LabelWidth="200" />
+                        <local:InfoRow x:Name="ThreadsRow" Label="Threads de carga" LabelWidth="200" />
+                        <local:InfoRow x:Name="PrimesRow" Label="Primos encontrados" LabelWidth="200" Value="0" />
+                        <local:InfoRow x:Name="LargestRow" Label="Maior primo" LabelWidth="200" />
+                    </StackPanel>
+                </StackPanel>
+            </local:Card>
+
+            <local:Card Glyph="&#xE9D9;" Title="Uso por processador lógico">
+                <VariableSizedWrapGrid x:Name="CoreGrid" Orientation="Horizontal" ItemWidth="54" ItemHeight="140" />
+            </local:Card>
+
+            <!-- Histórico: linhas de grade em 25/50/75% (Grid) + gráfico desenhado em código (Canvas) -->
+            <local:Card Glyph="&#xE9D2;" Title="Histórico de uso">
+                <StackPanel Spacing="8">
+                    <Border Height="170" CornerRadius="6" Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                        <Grid>
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                                </Grid.RowDefinitions>
+                                <Border Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                                <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                                <Border Grid.Row="3" BorderThickness="0,1,0,0" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                            </Grid>
+                            <Canvas x:Name="Chart" SizeChanged="OnChartSizeChanged">
+                                <Polygon x:Name="UsageArea" Fill="{ThemeResource AccentFillColorDefaultBrush}" Opacity="0.25" />
+                                <Polyline x:Name="UsageLine" Stroke="{ThemeResource AccentFillColorDefaultBrush}"
+                                          StrokeThickness="2" StrokeLineJoin="Round" />
+                                <Line x:Name="TargetLine" Stroke="{ThemeResource TextFillColorSecondaryBrush}"
+                                      StrokeThickness="1.5" StrokeDashArray="4,3" Visibility="Collapsed" />
+                            </Canvas>
+                        </Grid>
+                    </Border>
+                    <Grid>
+                        <TextBlock Text="Últimos 60 segundos  ·  linha tracejada = alvo do gerador" Style="{StaticResource CaptionSecondaryStyle}" />
+                        <TextBlock Text="0% — 100%" Style="{StaticResource CaptionSecondaryStyle}" HorizontalAlignment="Right" />
+                    </Grid>
+                </StackPanel>
+            </local:Card>
+
+            <local:CardColumns>
+                <local:Card Glyph="&#xE946;" Title="Detalhes">
+                    <StackPanel x:Name="DetailRows" Style="{StaticResource RowsStyle}" />
+                </local:Card>
+                <local:Card Glyph="&#xE8F1;" Title="Memória cache">
+                    <StackPanel x:Name="CacheRows" Style="{StaticResource RowsStyle}" />
+                </local:Card>
+            </local:CardColumns>
+
+            <local:Card Glyph="&#xEC7A;" Title="Conjuntos de instruções">
+                <StackPanel Spacing="10">
+                    <VariableSizedWrapGrid x:Name="InstructionChips" Orientation="Horizontal" ItemWidth="92" ItemHeight="34" />
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="CpuidSummary" Style="{StaticResource CaptionSecondaryStyle}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Click="OnCpuidDictionaryClick">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE82D;" FontSize="14" />
+                                <TextBlock Text="Dicionário CPUID" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </local:Card>
+        </StackPanel>
+    </ScrollViewer>
+
+    <!-- Todos os bits catalogados; montado na primeira vez que abre (CpuPage::BuildCpuidDictionary) -->
+    <ContentDialog x:Name="CpuidDialog" Title="Dicionário CPUID" CloseButtonText="Fechar" DefaultButton="Close">
+        <ContentDialog.Resources>
+            <x:Double x:Key="ContentDialogMaxWidth">1000</x:Double>
+            <x:Double x:Key="ContentDialogMaxHeight">900</x:Double>
+        </ContentDialog.Resources>
+        <Grid Width="880" RowSpacing="12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <TextBlock Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap"
+                       Text="A instrução CPUID recebe um número de função (leaf) em EAX e devolve quatro registradores: EAX, EBX, ECX e EDX. Em vários leafs, cada bit desses registradores diz se o processador tem um recurso. Em destaque estão os recursos que este processador tem; os apagados ele não tem." />
+            <InfoBar x:Name="CpuidHypervisorNote" Grid.Row="1" IsOpen="True" IsClosable="False" Severity="Informational" Visibility="Collapsed"
+                     Message="Um hypervisor está ativo (Hyper-V, VBS, WSL2...). O Windows roda dentro dele, e o hypervisor pode esconder bits do CPUID; por exemplo, o VMX (VT-x) aparece desligado porque o próprio Hyper-V já está usando." />
+            <Grid Grid.Row="2" ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="CpuidSearch" PlaceholderText="Buscar (ex.: AVX, virtualização, Spectre, TLB)" TextChanged="OnCpuidSearchChanged" />
+                <ComboBox x:Name="CpuidVendorFilter" Grid.Column="1" SelectedIndex="0" MinWidth="170" SelectionChanged="OnCpuidVendorChanged">
+                    <x:String>Todos os fabricantes</x:String>
+                    <x:String>Comuns (Intel e AMD)</x:String>
+                    <x:String>Exclusivos Intel</x:String>
+                    <x:String>Exclusivos AMD</x:String>
+                    <x:String>Não catalogados</x:String>
+                </ComboBox>
+                <TextBlock x:Name="CpuidCount" Grid.Column="2" Style="{StaticResource CaptionSecondaryStyle}" VerticalAlignment="Center" />
+            </Grid>
+            <ScrollViewer Grid.Row="3" Height="480" VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="CpuidList" Padding="0,0,16,0" />
+            </ScrollViewer>
+        </Grid>
+    </ContentDialog>
+    </Grid>
+</UserControl>

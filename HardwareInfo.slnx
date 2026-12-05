@@ -2,5 +2,7 @@
   <Configurations>
     <Platform Name="x64" />
   </Configurations>
-  <Project Path="HardwareInfo/HardwareInfo.vcxproj" />
+  <Project Path="HardwareCore/HardwareCore.vcxproj" Id="94f53e48-46f5-4478-b4c0-35938eb23dda" />
+  <Project Path="HardwareInfo/HardwareInfo.vcxproj" Id="97c5c0f0-e53b-4844-8be5-2b7d46291abd" />
+  <Project Path="HardwareInfoCli/HardwareInfoCli.vcxproj" Id="1f9c1da7-4727-4139-89f2-b204bd5646a4" />
 </Solution>

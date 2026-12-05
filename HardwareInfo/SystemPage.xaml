@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="HardwareInfo.SystemPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:HardwareInfo">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Style="{StaticResource PageBodyStyle}">
+            <StackPanel Style="{StaticResource PageHeaderStyle}">
+                <TextBlock Text="Sistema" Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock Text="Sistema operacional, energia e informações do programa" Style="{StaticResource SecondaryTextStyle}" />
+            </StackPanel>
+
+            <local:CardColumns>
+                <local:Card Glyph="&#xE770;" Title="Sistema operacional">
+                    <StackPanel Style="{StaticResource RowsStyle}">
+                        <local:InfoRow x:Name="OsName" Label="Sistema" LabelWidth="150" />
+                        <local:InfoRow x:Name="OsVersion" Label="Versão" LabelWidth="150" />
+                        <local:InfoRow x:Name="OsBuild" Label="Build" LabelWidth="150" />
+                        <local:InfoRow x:Name="ComputerName" Label="Computador" LabelWidth="150" />
+                        <local:InfoRow x:Name="UserName" Label="Usuário" LabelWidth="150" />
+                        <local:InfoRow x:Name="FirmwareType" Label="Firmware" LabelWidth="150" />
+                        <local:InfoRow x:Name="SecureBoot" Label="Secure Boot" LabelWidth="150" />
+                        <local:InfoRow x:Name="Uptime" Label="Ligado há" LabelWidth="150" />
+                    </StackPanel>
+                </local:Card>
+                <local:Card Glyph="&#xE83F;" Title="Energia">
+                    <StackPanel Style="{StaticResource RowsStyle}">
+                        <local:InfoRow x:Name="PowerSource" Label="Alimentação" LabelWidth="150" />
+                        <local:InfoRow x:Name="Battery" Label="Bateria" LabelWidth="150" ValueWidth="120" />
+                        <local:InfoRow x:Name="BatteryState" Label="Estado" LabelWidth="150" />
+                        <local:InfoRow x:Name="Remaining" Label="Tempo restante" LabelWidth="150" />
+                    </StackPanel>
+                </local:Card>
+            </local:CardColumns>
+
+            <local:Card Glyph="&#xE946;" Title="Sobre">
+                <StackPanel Spacing="8">
+                    <TextBlock TextWrapping="Wrap"
+                               Text="HardwareInfo — um &quot;CPU-Z&quot; feito para a disciplina de Sistemas Operacionais." />
+                    <TextBlock Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap"
+                               Text="Todas as informações são obtidas em modo usuário, sem drivers: instrução CPUID, tabelas SMBIOS do firmware, DXGI/D3D11, contadores de desempenho (PDH), IOCTLs de armazenamento e APIs Win32 de memória, rede e energia. Interface em WinUI 3 (Windows App SDK) escrita em XAML + C++/WinRT." />
+                </StackPanel>
+            </local:Card>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

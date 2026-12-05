@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="HardwareInfo.MotherboardPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:HardwareInfo">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Style="{StaticResource PageBodyStyle}">
+            <StackPanel Style="{StaticResource PageHeaderStyle}">
+                <TextBlock Text="Placa-mãe" Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock Text="Dados do firmware (tabelas SMBIOS lidas com GetSystemFirmwareTable)" Style="{StaticResource SecondaryTextStyle}" />
+            </StackPanel>
+
+            <InfoBar x:Name="SmbiosMissing" Severity="Warning" IsClosable="False" IsOpen="False"
+                     Title="SMBIOS indisponível"
+                     Message="O firmware não expôs as tabelas SMBIOS (comum em algumas máquinas virtuais)." />
+
+            <StackPanel x:Name="SmbiosPanel" Spacing="16">
+                <local:CardColumns>
+                    <local:Card Glyph="&#xE9F5;" Title="Placa-mãe">
+                        <StackPanel Style="{StaticResource RowsStyle}">
+                            <local:InfoRow x:Name="BoardMaker" Label="Fabricante" />
+                            <local:InfoRow x:Name="BoardModel" Label="Modelo" />
+                            <local:InfoRow x:Name="BoardRevision" Label="Revisão" />
+                        </StackPanel>
+                    </local:Card>
+                    <local:Card Glyph="&#xE7B8;" Title="BIOS / UEFI">
+                        <StackPanel Style="{StaticResource RowsStyle}">
+                            <local:InfoRow x:Name="BiosVendor" Label="Fabricante" />
+                            <local:InfoRow x:Name="BiosVersion" Label="Versão" />
+                            <local:InfoRow x:Name="BiosDate" Label="Data" />
+                        </StackPanel>
+                    </local:Card>
+                    <local:Card Glyph="&#xE7F8;" Title="Sistema">
+                        <StackPanel Style="{StaticResource RowsStyle}">
+                            <local:InfoRow x:Name="SystemMaker" Label="Fabricante" />
+                            <local:InfoRow x:Name="SystemProduct" Label="Produto" />
+                            <local:InfoRow x:Name="SystemFamily" Label="Família" />
+                        </StackPanel>
+                    </local:Card>
+                    <local:Card Glyph="&#xE946;" Title="Tabela SMBIOS">
+                        <StackPanel Style="{StaticResource RowsStyle}">
+                            <local:InfoRow x:Name="SmbiosVersion" Label="Versão SMBIOS" />
+                            <local:InfoRow x:Name="MemorySlots" Label="Slots de memória" />
+                            <local:InfoRow x:Name="MaxMemory" Label="Memória máxima" />
+                            <local:InfoRow x:Name="SocketCount" Label="Soquetes" />
+                        </StackPanel>
+                    </local:Card>
+                </local:CardColumns>
+
+                <!-- Um cartão por soquete (SMBIOS tipo 4), criados em código -->
+                <StackPanel x:Name="SocketCards" Spacing="16" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

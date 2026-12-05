@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="HardwareInfo.InfoRow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid x:Name="RowGrid">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="LabelColumn" Width="0" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <TextBlock x:Name="LabelText" Style="{StaticResource SecondaryTextStyle}" Visibility="Collapsed" />
+        <Grid Grid.Column="1" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition x:Name="ValueColumn" Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <ProgressBar x:Name="Bar" Minimum="0" Maximum="100" MinHeight="6" CornerRadius="3"
+                         VerticalAlignment="Center" Visibility="Collapsed" />
+            <TextBlock x:Name="ValueText" Grid.ColumnSpan="2" Text="—" TextWrapping="Wrap"
+                       IsTextSelectionEnabled="True" VerticalAlignment="Center" />
+        </Grid>
+    </Grid>
+</UserControl>

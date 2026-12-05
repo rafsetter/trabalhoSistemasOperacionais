@@ -1,6 +1,7 @@
 @echo off
 setlocal
-rem Builds fork.exe and manager.exe (x64) and prints where they were created.
+rem Builds HardwareInfo.exe (WinUI 3) and HardwareInfoCli.exe (console) for x64 and prints where they were created.
+rem The first run downloads the Windows App SDK NuGet packages into packages\ (needs internet).
 rem   build.bat           Release
 rem   build.bat debug     Debug
 
@@ -30,6 +31,14 @@ if not defined MSBUILD (
     goto :end
 )
 
+"%MSBUILD%" "%~dp0HardwareInfo.slnx" -t:restore -p:RestorePackagesConfig=true /nologo /verbosity:minimal
+if errorlevel 1 (
+    set "RESULT=1"
+    echo.
+    echo NuGet restore failed.
+    goto :end
+)
+
 "%MSBUILD%" "%~dp0HardwareInfo.slnx" /p:Configuration=%CONFIGURATION% /p:Platform=x64 /m /nologo /verbosity:minimal
 if errorlevel 1 (
     set "RESULT=1"
@@ -40,7 +49,7 @@ if errorlevel 1 (
 
 echo.
 echo Built (%CONFIGURATION%):
-for %%e in (HardwareInfo.exe) do call :report "%~dp0bin\%OUTPUT_NAME%\%%e"
+for %%e in (HardwareInfo.exe HardwareInfoCli.exe) do call :report "%~dp0bin\%OUTPUT_NAME%\%%e"
 
 :end
 echo.

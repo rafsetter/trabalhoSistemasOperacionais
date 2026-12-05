@@ -1,5 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!--
+    App WinUI 3 (Windows App SDK) em C++/WinRT, "unpackaged" e "self-contained":
+    o .exe roda direto da pasta bin, sem instalador nem MSIX.
+    Os pacotes NuGet ficam em ..\packages (restaurados por packages.config).
+  -->
+  <PropertyGroup>
+    <PkgDir>$(MSBuildThisFileDirectory)..\packages\</PkgDir>
+    <PkgCppWinRT>$(PkgDir)Microsoft.Windows.CppWinRT.3.0.260818.1\</PkgCppWinRT>
+    <PkgBuildTools>$(PkgDir)Microsoft.Windows.SDK.BuildTools.10.0.26100.4654\</PkgBuildTools>
+    <PkgBuildToolsMsix>$(PkgDir)Microsoft.Windows.SDK.BuildTools.MSIX.1.7.251221100\</PkgBuildToolsMsix>
+    <PkgWebView2>$(PkgDir)Microsoft.Web.WebView2.1.0.3719.77\</PkgWebView2>
+    <PkgWasdkBase>$(PkgDir)Microsoft.WindowsAppSDK.Base.2.6.5\</PkgWasdkBase>
+    <PkgWasdkDWrite>$(PkgDir)Microsoft.WindowsAppSDK.DWrite.2.6.5\</PkgWasdkDWrite>
+    <PkgWasdkFoundation>$(PkgDir)Microsoft.WindowsAppSDK.Foundation.2.6.5\</PkgWasdkFoundation>
+    <PkgWasdkInteractive>$(PkgDir)Microsoft.WindowsAppSDK.InteractiveExperiences.2.6.5\</PkgWasdkInteractive>
+    <PkgWasdkRuntime>$(PkgDir)Microsoft.WindowsAppSDK.Runtime.2.6.5\</PkgWasdkRuntime>
+    <PkgWasdkWinUI>$(PkgDir)Microsoft.WindowsAppSDK.WinUI.2.6.5\</PkgWasdkWinUI>
+  </PropertyGroup>
+  <Import Project="$(PkgCppWinRT)build\native\Microsoft.Windows.CppWinRT.props" Condition="Exists('$(PkgCppWinRT)build\native\Microsoft.Windows.CppWinRT.props')" />
+  <Import Project="$(PkgBuildTools)build\Microsoft.Windows.SDK.BuildTools.props" Condition="Exists('$(PkgBuildTools)build\Microsoft.Windows.SDK.BuildTools.props')" />
+  <Import Project="$(PkgBuildToolsMsix)build\Microsoft.Windows.SDK.BuildTools.MSIX.props" Condition="Exists('$(PkgBuildToolsMsix)build\Microsoft.Windows.SDK.BuildTools.MSIX.props')" />
+  <Import Project="$(PkgWasdkBase)build\native\Microsoft.WindowsAppSDK.Base.props" Condition="Exists('$(PkgWasdkBase)build\native\Microsoft.WindowsAppSDK.Base.props')" />
+  <Import Project="$(PkgWasdkDWrite)build\Microsoft.WindowsAppSDK.DWrite.props" Condition="Exists('$(PkgWasdkDWrite)build\Microsoft.WindowsAppSDK.DWrite.props')" />
+  <Import Project="$(PkgWasdkFoundation)build\native\Microsoft.WindowsAppSDK.Foundation.props" Condition="Exists('$(PkgWasdkFoundation)build\native\Microsoft.WindowsAppSDK.Foundation.props')" />
+  <Import Project="$(PkgWasdkInteractive)build\native\Microsoft.WindowsAppSDK.InteractiveExperiences.props" Condition="Exists('$(PkgWasdkInteractive)build\native\Microsoft.WindowsAppSDK.InteractiveExperiences.props')" />
+  <Import Project="$(PkgWasdkWinUI)build\native\Microsoft.WindowsAppSDK.WinUI.props" Condition="Exists('$(PkgWasdkWinUI)build\native\Microsoft.WindowsAppSDK.WinUI.props')" />
+  <Import Project="$(PkgWasdkRuntime)build\native\Microsoft.WindowsAppSDK.Runtime.props" Condition="Exists('$(PkgWasdkRuntime)build\native\Microsoft.WindowsAppSDK.Runtime.props')" />
+  <PropertyGroup Label="Globals">
+    <CppWinRTOptimized>true</CppWinRTOptimized>
+    <CppWinRTRootNamespaceAutoMerge>true</CppWinRTRootNamespaceAutoMerge>
+    <ProjectGuid>{97C5C0F0-E53B-4844-8BE5-2B7D46291ABD}</ProjectGuid>
+    <ProjectName>HardwareInfo</ProjectName>
+    <RootNamespace>HardwareInfo</RootNamespace>
+    <DefaultLanguage>pt-BR</DefaultLanguage>
+    <MinimumVisualStudioVersion>17.0</MinimumVisualStudioVersion>
+    <!--
+      Mesmo esquema do template "Blank App, Packaged (WinUI 3 in Desktop)": o tipo
+      "Windows Store" é o que liga o compilador XAML de C++ (gera os *.xaml.g.h);
+      AppContainerApplication=false + DesktopCompatible mantêm o app como Win32 comum.
+    -->
+    <ApplicationType>Windows Store</ApplicationType>
+    <ApplicationTypeRevision>10.0</ApplicationTypeRevision>
+    <AppContainerApplication>false</AppContainerApplication>
+    <AppxPackage>false</AppxPackage>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <WindowsTargetPlatformMinVersion>10.0.17763.0</WindowsTargetPlatformMinVersion>
+    <UseWinUI>true</UseWinUI>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|x64">
       <Configuration>Debug</Configuration>
@@ -10,136 +62,149 @@
       <Platform>x64</Platform>
     </ProjectConfiguration>
   </ItemGroup>
-  <PropertyGroup Label="Globals">
-    <VCProjectVersion>18.0</VCProjectVersion>
-    <ProjectGuid>{9C73CAFB-ED8E-7654-C9DB-2A51D4EFF3D9}</ProjectGuid>
-    <Keyword>MFCProj</Keyword>
-    <RootNamespace>HardwareInfo</RootNamespace>
-    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
-  </PropertyGroup>
-  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+  <PropertyGroup Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <DesktopCompatible>true</DesktopCompatible>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)'=='Debug'">
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v145</PlatformToolset>
-    <CharacterSet>Unicode</CharacterSet>
-    <UseOfMfc>Dynamic</UseOfMfc>
+    <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
-    <ConfigurationType>Application</ConfigurationType>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)'=='Release'">
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v145</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
-    <CharacterSet>Unicode</CharacterSet>
-    <UseOfMfc>Dynamic</UseOfMfc>
+    <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
-  <ImportGroup Label="ExtensionSettings">
-  </ImportGroup>
-  <ImportGroup Label="Shared">
-  </ImportGroup>
-  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+  <ImportGroup Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
-  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-  </ImportGroup>
-  <PropertyGroup Label="UserMacros" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <LinkIncremental>true</LinkIncremental>
+  <PropertyGroup>
     <OutDir>$(MSBuildProjectDirectory)\..\bin\$(Configuration.ToLower())\</OutDir>
     <IntDir>$(MSBuildProjectDirectory)\bin\obj\$(Configuration.ToLower())\</IntDir>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <LinkIncremental>false</LinkIncremental>
-    <OutDir>$(MSBuildProjectDirectory)\..\bin\$(Configuration.ToLower())\</OutDir>
-    <IntDir>$(MSBuildProjectDirectory)\bin\obj\$(Configuration.ToLower())\</IntDir>
-  </PropertyGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+  <ItemDefinitionGroup>
     <ClCompile>
       <PrecompiledHeader>Use</PrecompiledHeader>
-      <WarningLevel>Level3</WarningLevel>
-      <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_WINDOWS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>C:\DEV\Personal\trabalhoSistemasOperacionais\HardwareInfo\src\header;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PrecompiledHeaderOutputFile>$(IntDir)pch.pch</PrecompiledHeaderOutputFile>
+      <WarningLevel>Level4</WarningLevel>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory);$(MSBuildProjectDirectory)\..\HardwareCore\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>%(AdditionalOptions) /bigobj /utf-8</AdditionalOptions>
+      <PreprocessorDefinitions>NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
+      <!-- O tipo "Windows Store" só linka WindowsApp.lib; as APIs Win32 usadas precisam disto. -->
+      <AdditionalDependencies>user32.lib;advapi32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
-    <Midl>
-      <MkTypLibCompatible>false</MkTypLibCompatible>
-      <ValidateAllParameters>true</ValidateAllParameters>
-      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-    </Midl>
-    <ResourceCompile>
-      <Culture>0x0409</Culture>
-      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>C:\DEV\Personal\trabalhoSistemasOperacionais\HardwareInfo\src\header;$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-    </ResourceCompile>
   </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
     <ClCompile>
-      <PrecompiledHeader>Use</PrecompiledHeader>
-      <WarningLevel>Level3</WarningLevel>
-      <FunctionLevelLinking>true</FunctionLevelLinking>
-      <IntrinsicFunctions>true</IntrinsicFunctions>
-      <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_WINDOWS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>C:\DEV\Personal\trabalhoSistemasOperacionais\HardwareInfo\src\header;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
-      <SubSystem>Windows</SubSystem>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
     </Link>
-    <Midl>
-      <MkTypLibCompatible>false</MkTypLibCompatible>
-      <ValidateAllParameters>true</ValidateAllParameters>
-      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-    </Midl>
-    <ResourceCompile>
-      <Culture>0x0409</Culture>
-      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>C:\DEV\Personal\trabalhoSistemasOperacionais\HardwareInfo\src\header;$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-    </ResourceCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="src\header\CPUPage.h" />
-    <ClInclude Include="src\header\framework.h" />
-    <ClInclude Include="src\header\GraphicsPage.h" />
-    <ClInclude Include="src\header\HardwareInfo.h" />
-    <ClInclude Include="src\header\HardwareInfoDlg.h" />
-    <ClInclude Include="src\header\pch.h" />
-    <ClInclude Include="src\header\Resource.h" />
-    <ClInclude Include="src\header\targetver.h" />
+    <Manifest Include="app.manifest" />
+  </ItemGroup>
+  <!-- Interface (XAML) -->
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml" />
+    <Page Include="MainWindow.xaml" />
+    <Page Include="Card.xaml" />
+    <Page Include="InfoRow.xaml" />
+    <Page Include="CpuPage.xaml" />
+    <Page Include="MotherboardPage.xaml" />
+    <Page Include="MemoryPage.xaml" />
+    <Page Include="GpuPage.xaml" />
+    <Page Include="StoragePage.xaml" />
+    <Page Include="NetworkPage.xaml" />
+    <Page Include="SystemPage.xaml" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="src\source\CPUPage.cpp" />
-    <ClCompile Include="src\source\GraphicsPage.cpp" />
-    <ClCompile Include="src\source\HardwareInfo.cpp" />
-    <ClCompile Include="src\source\HardwareInfoDlg.cpp" />
-    <ClCompile Include="src\source\pch.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
+    <Midl Include="HardwareInfo.idl" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="pch.h" />
+    <ClInclude Include="Ui.h" />
+    <ClInclude Include="Pages.h" />
+    <ClInclude Include="CardColumns.h" />
+    <ClInclude Include="App.xaml.h"><DependentUpon>App.xaml</DependentUpon></ClInclude>
+    <ClInclude Include="MainWindow.xaml.h"><DependentUpon>MainWindow.xaml</DependentUpon></ClInclude>
+    <ClInclude Include="Card.xaml.h"><DependentUpon>Card.xaml</DependentUpon></ClInclude>
+    <ClInclude Include="InfoRow.xaml.h"><DependentUpon>InfoRow.xaml</DependentUpon></ClInclude>
+    <ClInclude Include="CpuPage.xaml.h"><DependentUpon>CpuPage.xaml</DependentUpon></ClInclude>
+    <ClInclude Include="MotherboardPage.xaml.h"><DependentUpon>MotherboardPage.xaml</DependentUpon></ClInclude>
+    <ClInclude Include="MemoryPage.xaml.h"><DependentUpon>MemoryPage.xaml</DependentUpon></ClInclude>
+    <ClInclude Include="GpuPage.xaml.h"><DependentUpon>GpuPage.xaml</DependentUpon></ClInclude>
+    <ClInclude Include="StoragePage.xaml.h"><DependentUpon>StoragePage.xaml</DependentUpon></ClInclude>
+    <ClInclude Include="NetworkPage.xaml.h"><DependentUpon>NetworkPage.xaml</DependentUpon></ClInclude>
+    <ClInclude Include="SystemPage.xaml.h"><DependentUpon>SystemPage.xaml</DependentUpon></ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="pch.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="$(GeneratedFilesDir)module.g.cpp" />
+    <ClCompile Include="Ui.cpp" />
+    <ClCompile Include="CardColumns.cpp" />
+    <ClCompile Include="App.xaml.cpp"><DependentUpon>App.xaml</DependentUpon></ClCompile>
+    <ClCompile Include="MainWindow.xaml.cpp"><DependentUpon>MainWindow.xaml</DependentUpon></ClCompile>
+    <ClCompile Include="Card.xaml.cpp"><DependentUpon>Card.xaml</DependentUpon></ClCompile>
+    <ClCompile Include="InfoRow.xaml.cpp"><DependentUpon>InfoRow.xaml</DependentUpon></ClCompile>
+    <ClCompile Include="CpuPage.xaml.cpp"><DependentUpon>CpuPage.xaml</DependentUpon></ClCompile>
+    <ClCompile Include="MotherboardPage.xaml.cpp"><DependentUpon>MotherboardPage.xaml</DependentUpon></ClCompile>
+    <ClCompile Include="MemoryPage.xaml.cpp"><DependentUpon>MemoryPage.xaml</DependentUpon></ClCompile>
+    <ClCompile Include="GpuPage.xaml.cpp"><DependentUpon>GpuPage.xaml</DependentUpon></ClCompile>
+    <ClCompile Include="StoragePage.xaml.cpp"><DependentUpon>StoragePage.xaml</DependentUpon></ClCompile>
+    <ClCompile Include="NetworkPage.xaml.cpp"><DependentUpon>NetworkPage.xaml</DependentUpon></ClCompile>
+    <ClCompile Include="SystemPage.xaml.cpp"><DependentUpon>SystemPage.xaml</DependentUpon></ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ResourceCompile Include="res\HardwareInfo.rc" />
+    <None Include="packages.config" />
+    <CopyFileToFolders Include="Assets\amd.png;Assets\intel.png;Assets\HardwareInfo.ico">
+      <DestinationFolders>$(OutDir)Assets</DestinationFolders>
+    </CopyFileToFolders>
   </ItemGroup>
   <ItemGroup>
-    <None Include="res\HardwareInfo.rc2" />
+    <ResourceCompile Include="HardwareInfo.rc" />
   </ItemGroup>
   <ItemGroup>
-    <Image Include="res\amd.png" />
-    <Image Include="res\HardwareInfo.ico" />
-    <Image Include="res\icon1.ico" />
-    <Image Include="res\intel.png" />
+    <ProjectReference Include="..\HardwareCore\HardwareCore.vcxproj">
+      <Project>{94F53E48-46F5-4478-B4C0-35938EB23DDA}</Project>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
+    <Import Project="$(PkgCppWinRT)build\native\Microsoft.Windows.CppWinRT.targets" Condition="Exists('$(PkgCppWinRT)build\native\Microsoft.Windows.CppWinRT.targets')" />
+    <Import Project="$(PkgBuildTools)build\Microsoft.Windows.SDK.BuildTools.targets" Condition="Exists('$(PkgBuildTools)build\Microsoft.Windows.SDK.BuildTools.targets')" />
+    <Import Project="$(PkgBuildToolsMsix)build\Microsoft.Windows.SDK.BuildTools.MSIX.targets" Condition="Exists('$(PkgBuildToolsMsix)build\Microsoft.Windows.SDK.BuildTools.MSIX.targets')" />
+    <Import Project="$(PkgWebView2)build\native\Microsoft.Web.WebView2.targets" Condition="Exists('$(PkgWebView2)build\native\Microsoft.Web.WebView2.targets')" />
+    <Import Project="$(PkgWasdkBase)build\native\Microsoft.WindowsAppSDK.Base.targets" Condition="Exists('$(PkgWasdkBase)build\native\Microsoft.WindowsAppSDK.Base.targets')" />
+    <Import Project="$(PkgWasdkDWrite)build\Microsoft.WindowsAppSDK.DWrite.targets" Condition="Exists('$(PkgWasdkDWrite)build\Microsoft.WindowsAppSDK.DWrite.targets')" />
+    <Import Project="$(PkgWasdkFoundation)build\native\Microsoft.WindowsAppSDK.Foundation.targets" Condition="Exists('$(PkgWasdkFoundation)build\native\Microsoft.WindowsAppSDK.Foundation.targets')" />
+    <Import Project="$(PkgWasdkInteractive)build\native\Microsoft.WindowsAppSDK.InteractiveExperiences.targets" Condition="Exists('$(PkgWasdkInteractive)build\native\Microsoft.WindowsAppSDK.InteractiveExperiences.targets')" />
+    <Import Project="$(PkgWasdkWinUI)build\native\Microsoft.WindowsAppSDK.WinUI.targets" Condition="Exists('$(PkgWasdkWinUI)build\native\Microsoft.WindowsAppSDK.WinUI.targets')" />
+    <Import Project="$(PkgWasdkRuntime)build\native\Microsoft.WindowsAppSDK.Runtime.targets" Condition="Exists('$(PkgWasdkRuntime)build\native\Microsoft.WindowsAppSDK.Runtime.targets')" />
   </ImportGroup>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>Pacotes NuGet ausentes. Rode: nuget restore HardwareInfo.slnx (ou build.bat, que já faz isso). Faltando: {0}</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(PkgCppWinRT)build\native\Microsoft.Windows.CppWinRT.props')" Text="$([System.String]::Format('$(ErrorText)', 'Microsoft.Windows.CppWinRT'))" />
+    <Error Condition="!Exists('$(PkgWasdkWinUI)build\native\Microsoft.WindowsAppSDK.WinUI.props')" Text="$([System.String]::Format('$(ErrorText)', 'Microsoft.WindowsAppSDK.WinUI'))" />
+    <Error Condition="!Exists('$(PkgWasdkRuntime)build\native\Microsoft.WindowsAppSDK.Runtime.props')" Text="$([System.String]::Format('$(ErrorText)', 'Microsoft.WindowsAppSDK.Runtime'))" />
+  </Target>
 </Project>

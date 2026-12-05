@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="HardwareInfo.GpuPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:HardwareInfo">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Style="{StaticResource PageBodyStyle}">
+            <StackPanel Style="{StaticResource PageHeaderStyle}">
+                <TextBlock Text="Placa de vídeo" Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock Text="Adaptadores DXGI, uso em tempo real (contadores &quot;GPU Engine&quot;) e monitores" Style="{StaticResource SecondaryTextStyle}" />
+            </StackPanel>
+
+            <!-- Gerador de carga da GPU -->
+            <local:Card Glyph="&#xEC4A;" Title="Gerador de carga da GPU">
+                <Grid ColumnSpacing="24" RowSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="14">
+                        <TextBlock Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap"
+                                   Text="Calcula o fractal de Mandelbrot num compute shader (Direct3D 11), uma thread da GPU por pixel, alternando lotes de trabalho e descanso. O ciclo é ajustado continuamente para que o uso do adaptador escolhido fique próximo da porcentagem do slider." />
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <ComboBox x:Name="AdapterCombo" Header="Adaptador" MinWidth="320"
+                                      SelectionChanged="OnAdapterChanged" />
+                            <ComboBox x:Name="ResolutionCombo" Header="Resolução da imagem" MinWidth="200"
+                                      SelectionChanged="OnResolutionChanged"
+                                      ToolTipService.ToolTip="Tamanho da imagem calculada pela GPU (as mesmas opções das Configurações de vídeo do Windows). Mais pixels = mais trabalho por imagem." />
+                        </StackPanel>
+                        <Grid ColumnSpacing="24">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="110" />
+                            </Grid.ColumnDefinitions>
+                            <Slider x:Name="GpuLoadSlider" Minimum="0" Maximum="100" StepFrequency="1"
+                                    TickFrequency="10" TickPlacement="Outside" VerticalAlignment="Center"
+                                    ValueChanged="OnGpuLoadChanged" />
+                            <TextBlock x:Name="GpuTargetText" Grid.Column="1" Text="0%" FontSize="40"
+                                       Style="{StaticResource TitleTextBlockStyle}"
+                                       Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                       HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                        <StackPanel Spacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="Parar" Tag="0" MinWidth="64" Click="OnGpuPresetClick" />
+                                <Button Content="25%" Tag="25" MinWidth="64" Click="OnGpuPresetClick" />
+                                <Button Content="50%" Tag="50" MinWidth="64" Click="OnGpuPresetClick" />
+                                <Button Content="75%" Tag="75" MinWidth="64" Click="OnGpuPresetClick" />
+                                <Button Content="100%" Tag="100" MinWidth="64" Click="OnGpuPresetClick" />
+                            </StackPanel>
+                            <ToggleSwitch x:Name="GpuCompensateSwitch"
+                                          OnContent="Compensar outros processos" OffContent="Compensar outros processos"
+                                          Toggled="OnGpuCompensateToggled"
+                                          ToolTipService.ToolTip="Ligado: o alvo é o uso TOTAL do adaptador (desconta o que outros programas, como o Windows desenhando a tela, já usam).&#x0a;Desligado: a GPU recebe trabalho exatamente na fração escolhida do tempo." />
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource RowsStyle}">
+                            <local:InfoRow x:Name="GpuTargetRow" Label="Alvo" LabelWidth="200" Value="0%" />
+                            <local:InfoRow x:Name="GpuRealRow" Label="Uso real do adaptador" LabelWidth="200" Value="—" />
+                            <local:InfoRow x:Name="GpuDutyRow" Label="Ciclo de trabalho" LabelWidth="200" Value="—" />
+                            <local:InfoRow x:Name="GpuBatchRow" Label="Lote" LabelWidth="200" Value="—" />
+                            <local:InfoRow x:Name="GpuFramesRow" Label="Imagens calculadas" LabelWidth="200" Value="0" />
+                            <local:InfoRow x:Name="GpuPixelsRow" Label="Pixels calculados" LabelWidth="200" Value="0" />
+                            <local:InfoRow x:Name="GpuZoomRow" Label="Zoom" LabelWidth="200" Value="—" />
+                            <local:InfoRow x:Name="GpuSyncRow" Label="Espera pela GPU" LabelWidth="200" Value="—" />
+                            <local:InfoRow x:Name="GpuStatusRow" Label="Status" LabelWidth="200" Value="Parado" />
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Top">
+                        <Border Width="400" Height="225" CornerRadius="8" Background="Black">
+                            <Image x:Name="PreviewImage" Stretch="Uniform" DoubleTapped="OnPreviewDoubleTapped" />
+                        </Border>
+                        <TextBlock x:Name="PreviewCaption" Text="A imagem aparece quando a carga começar"
+                                   Style="{StaticResource CaptionSecondaryStyle}" HorizontalAlignment="Center" />
+                        <Button HorizontalAlignment="Center" Click="OnFullScreenClick"
+                                ToolTipService.ToolTip="Mostra a imagem na tela inteira (Esc para sair). Também dá para clicar duas vezes na imagem.">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE740;" FontSize="14" />
+                                <TextBlock Text="Tela cheia" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </local:Card>
+
+            <!-- Um cartão por adaptador, criados em código -->
+            <StackPanel x:Name="GpuCards" Spacing="16" />
+            <local:Card x:Name="NoGpuCard" Visibility="Collapsed">
+                <TextBlock Text="Nenhum adaptador encontrado." Style="{StaticResource SecondaryTextStyle}" />
+            </local:Card>
+
+            <TextBlock x:Name="DisplaysHeader" Text="Monitores" Style="{StaticResource SectionHeaderStyle}" Visibility="Collapsed" />
+            <local:CardColumns x:Name="DisplayCards" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

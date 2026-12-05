@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="HardwareInfo.MemoryPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:HardwareInfo">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Style="{StaticResource PageBodyStyle}">
+            <StackPanel Style="{StaticResource PageHeaderStyle}">
+                <TextBlock Text="Memória" Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock Text="Uso da RAM em tempo real e módulos instalados" Style="{StaticResource SecondaryTextStyle}" />
+            </StackPanel>
+
+            <local:Card Glyph="&#xEEA0;" Title="Uso">
+                <StackPanel Style="{StaticResource RowsStyle}">
+                    <local:InfoRow x:Name="UsageRow" Label="Em uso" LabelWidth="180" ValueWidth="260" />
+                    <local:InfoRow x:Name="CommitRow" Label="Memória comprometida" LabelWidth="180" ValueWidth="260" />
+                </StackPanel>
+            </local:Card>
+
+            <local:CardColumns>
+                <local:Card Glyph="&#xE9D9;" Title="Detalhes">
+                    <StackPanel Style="{StaticResource RowsStyle}">
+                        <local:InfoRow x:Name="InstalledRow" Label="Instalada" LabelWidth="200" />
+                        <local:InfoRow x:Name="UsableRow" Label="Utilizável pelo Windows" LabelWidth="200" />
+                        <local:InfoRow x:Name="AvailableRow" Label="Disponível" LabelWidth="200" />
+                        <local:InfoRow x:Name="CacheRow" Label="Cache do sistema" LabelWidth="200" />
+                        <local:InfoRow x:Name="PagedRow" Label="Pool paginado (kernel)" LabelWidth="200" />
+                        <local:InfoRow x:Name="NonPagedRow" Label="Pool não paginado (kernel)" LabelWidth="200" />
+                        <local:InfoRow x:Name="PageSizeRow" Label="Tamanho da página" LabelWidth="200" />
+                    </StackPanel>
+                </local:Card>
+                <local:Card Glyph="&#xE7C4;" Title="Sistema">
+                    <StackPanel Style="{StaticResource RowsStyle}">
+                        <local:InfoRow x:Name="ProcessesRow" Label="Processos" />
+                        <local:InfoRow x:Name="ThreadsRow" Label="Threads" />
+                        <local:InfoRow x:Name="HandlesRow" Label="Handles" />
+                        <local:InfoRow x:Name="SlotsRow" Label="Slots usados" />
+                        <local:InfoRow x:Name="CapacityRow" Label="Capacidade máxima" />
+                    </StackPanel>
+                </local:Card>
+            </local:CardColumns>
+
+            <!-- Um cartão por pente de memória (SMBIOS tipo 17), criados em código -->
+            <TextBlock x:Name="ModulesHeader" Text="Módulos instalados" Style="{StaticResource SectionHeaderStyle}" Visibility="Collapsed" />
+            <local:CardColumns x:Name="ModuleCards" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

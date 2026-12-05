@@ -1,0 +1,47 @@
+// Classes WinRT do app. Cada uma com .xaml tem a interface descrita no arquivo
+// .xaml e a lógica no .xaml.cpp correspondente.
+namespace HardwareInfo
+{
+    [default_interface]
+    runtimeclass MainWindow : Microsoft.UI.Xaml.Window
+    {
+        MainWindow();
+    }
+
+    // Cartão arredondado com ícone + título e o conteúdo (Body) embaixo.
+    [Microsoft.UI.Xaml.Markup.ContentProperty("Body")]
+    runtimeclass Card : Microsoft.UI.Xaml.Controls.UserControl
+    {
+        Card();
+        String Glyph;
+        String Title;
+        Object Body;
+    }
+
+    // Linha "rótulo: valor", estilo CPU-Z. Definir Percent mostra uma barra antes do valor.
+    runtimeclass InfoRow : Microsoft.UI.Xaml.Controls.UserControl
+    {
+        InfoRow();
+        String Label;
+        String Value;
+        Double LabelWidth;
+        Double ValueWidth;
+        Double Percent;
+        Microsoft.UI.Xaml.Media.Brush ValueForeground;
+    }
+
+    // Painel que coloca os filhos em duas colunas quando há espaço (ou uma, se a janela for estreita).
+    [default_interface]
+    runtimeclass CardColumns : Microsoft.UI.Xaml.Controls.Panel
+    {
+        CardColumns();
+    }
+
+    [default_interface] runtimeclass CpuPage : Microsoft.UI.Xaml.Controls.UserControl { CpuPage(); }
+    [default_interface] runtimeclass MotherboardPage : Microsoft.UI.Xaml.Controls.UserControl { MotherboardPage(); }
+    [default_interface] runtimeclass MemoryPage : Microsoft.UI.Xaml.Controls.UserControl { MemoryPage(); }
+    [default_interface] runtimeclass GpuPage : Microsoft.UI.Xaml.Controls.UserControl { GpuPage(); }
+    [default_interface] runtimeclass StoragePage : Microsoft.UI.Xaml.Controls.UserControl { StoragePage(); }
+    [default_interface] runtimeclass NetworkPage : Microsoft.UI.Xaml.Controls.UserControl { NetworkPage(); }
+    [default_interface] runtimeclass SystemPage : Microsoft.UI.Xaml.Controls.UserControl { SystemPage(); }
+}
